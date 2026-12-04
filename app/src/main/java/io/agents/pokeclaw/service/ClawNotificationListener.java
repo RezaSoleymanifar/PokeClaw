@@ -65,9 +65,77 @@ public class ClawNotificationListener extends NotificationListenerService {
         ForegroundService.Companion.syncToBackgroundState(this);
     }
 
+    /** Apps whose notifications always stay on screen, allow list or not: calls, alarms, the system. */
+    private static final Set<String> ALWAYS_SHOWN = new HashSet<>();
+    static {
+        ALWAYS_SHOWN.add("android");
+        ALWAYS_SHOWN.add("com.android.systemui");
+        ALWAYS_SHOWN.add("io.agents.pokeclaw");
+        ALWAYS_SHOWN.add("com.google.android.dialer");
+        ALWAYS_SHOWN.add("com.android.server.telecom");
+        ALWAYS_SHOWN.add("com.google.android.deskclock");
+        ALWAYS_SHOWN.add("com.nothing.deskclock");
+    }
+
+    /**
+     * Capture every notification into NotificationBuffer for the box, then clear it from the screen unless its app
+     * is on the allow list (Reza 2026-12-04: no clutter; the box sees everything, the phone shows a chosen few).
+     * Ongoing ones (music, navigation, uploads) and group summaries are neither stored nor cleared.
+     */
+    private void capture(StatusBarNotification sbn) {
+        Notification n = sbn.getNotification();
+        if (n == null || n.extras == null) return;
+        if ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0 || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+        Bundle x = n.extras;
+        String title = str(x.getCharSequence(Notification.EXTRA_TITLE));
+        String text = str(x.getCharSequence(Notification.EXTRA_TEXT));
+        String big = str(x.getCharSequence(Notification.EXTRA_BIG_TEXT));
+        if (title.isEmpty() && text.isEmpty() && big.isEmpty()) return;
+        String pkg = sbn.getPackageName();
+        String cat = n.category == null ? "" : n.category;
+        NotificationBuffer buf = NotificationBuffer.get(this);
+        java.util.Set<String> allow = buf.allowList();
+        boolean keep = allow.isEmpty() || allow.contains(pkg) || ALWAYS_SHOWN.contains(pkg)
+                || Notification.CATEGORY_CALL.equals(cat) || Notification.CATEGORY_ALARM.equals(cat);
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put("key", sbn.getKey());
+        v.put("pkg", pkg);
+        v.put("app", appLabel(pkg));
+        v.put("title", title);
+        v.put("text", text);
+        v.put("big_text", big.equals(text) ? "" : big);
+        v.put("sub_text", str(x.getCharSequence(Notification.EXTRA_SUB_TEXT)));
+        v.put("category", cat);
+        v.put("channel", n.getChannelId());
+        v.put("posted", sbn.getPostTime());
+        v.put("captured", System.currentTimeMillis());
+        v.put("shown", keep ? 1 : 0);
+        try {
+            buf.add(v);
+        } catch (Exception e) {
+            XLog.w(TAG, "Failed to buffer notification", e);
+            return;                                    // never clear what could not be stored
+        }
+        if (!keep) {
+            try { cancelNotification(sbn.getKey()); } catch (Exception e) { XLog.w(TAG, "Failed to clear notification", e); }
+        }
+    }
+
+    private String appLabel(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Exception e) {
+            return pkg;
+        }
+    }
+
+    private static String str(CharSequence c) { return c == null ? "" : c.toString(); }
+
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (sbn == null) return;
+        try { capture(sbn); } catch (Exception e) { XLog.w(TAG, "Notification capture failed", e); }
         String pkg = sbn.getPackageName();
         if (!MESSAGING_APPS.contains(pkg)) return;
 

@@ -119,6 +119,13 @@
             </intent-filter>
         </receiver>
 
+        <!-- The box's door to the notification buffer (Reza 2026-12-04); DUMP is held by the shell user, not by apps. -->
+        <provider
+            android:name=".service.NotificationBufferProvider"
+            android:authorities="io.agents.pokeclaw.buffer"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
         <service
             android:name=".service.ClawNotificationListener"
             android:exported="true"

@@ -32,6 +32,17 @@ android {
     }
 
     signingConfigs {
+        // Reza 2026-12-04: CI debug builds sign with one fixed key (secret CI_DEBUG_KEYSTORE_B64, PKCS12), so each new
+        // build installs over the last on his phone and keeps its granted permissions. Absent: the usual debug key.
+        System.getenv("CI_DEBUG_KEYSTORE")?.takeIf { it.isNotBlank() && file(it).exists() }?.let { ks ->
+            create("ciDebug") {
+                storeFile = file(ks)
+                storeType = "pkcs12"
+                storePassword = System.getenv("CI_DEBUG_KEYSTORE_PASSWORD")
+                keyAlias = "pokeclaw"
+                keyPassword = System.getenv("CI_DEBUG_KEYSTORE_PASSWORD")
+            }
+        }
         create("release") {
             val props = Properties().apply {
                 rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
@@ -65,6 +76,7 @@ android {
 
     buildTypes {
         getByName("debug") {
+            signingConfigs.findByName("ciDebug")?.let { signingConfig = it }
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(
