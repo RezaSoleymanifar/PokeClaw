@@ -31,15 +31,7 @@ jobs:
           key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: gradle-
 
-      - name: Fixed debug signing key
-        env:
-          KS: ${{ secrets.CI_DEBUG_KEYSTORE_B64 }}
-        run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/ci-debug.p12"; echo "CI_DEBUG_KEYSTORE=$RUNNER_TEMP/ci-debug.p12" >> "$GITHUB_ENV"; fi
-
       - name: Build debug APK
-        env:
-          CI_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.CI_DEBUG_KEYSTORE_PASSWORD }}
         run: ./gradlew assembleDebug
 
       - name: Upload APK
