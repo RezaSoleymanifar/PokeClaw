@@ -39,3 +39,7 @@ This is the repo map for coding agents. Keep canonical information in existing f
 - Keep prompts, tools, skills, and playbooks generic.
 - Treat Cloud/Local exploratory task success as a repeated-trial metric, not a single-run truth.
 - For GPU/local runtime reports, collect logs and keep CPU fallback truthful before changing backend selection.
+
+## Notification buffer (fork, 2026-12-04)
+- `service/NotificationBuffer.java`: every notification captured into a 30-day phone-side SQLite store; allow list keeps only chosen apps on screen, the rest are cleared after capture.
+- `service/NotificationBufferProvider.java`: `content://io.agents.pokeclaw.buffer/{notifications,allow}`, guarded by `android.permission.DUMP` (shell only); read by the box (memsync source `phone`).
