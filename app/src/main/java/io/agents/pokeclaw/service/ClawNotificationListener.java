@@ -52,6 +52,7 @@ public class ClawNotificationListener extends NotificationListenerService {
         instance = this;
         KVUtils.INSTANCE.noteNotificationListenerConnected();
         XLog.i(TAG, "Notification listener connected");
+        LocationLog.start(this);
         ForegroundService.Companion.syncToBackgroundState(this);
         maybeReturnToAppAfterPermissionFlow();
     }
@@ -136,6 +137,7 @@ public class ClawNotificationListener extends NotificationListenerService {
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (sbn == null) return;
         try { capture(sbn); } catch (Exception e) { XLog.w(TAG, "Notification capture failed", e); }
+        LocationLog.start(this);   // no-op once running; picks up a location grant made after connect
         String pkg = sbn.getPackageName();
         if (!MESSAGING_APPS.contains(pkg)) return;
 

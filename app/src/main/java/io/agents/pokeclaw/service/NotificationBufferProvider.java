@@ -12,16 +12,18 @@ import android.net.Uri;
  * The box's door to NotificationBuffer (Reza 2026-12-04), used through `content` over bin/phone:
  *   content query  --uri content://io.agents.pokeclaw.buffer/notifications --where "_id>N" --sort _id
  *   content query  --uri content://io.agents.pokeclaw.buffer/allow
+ *   content query  --uri content://io.agents.pokeclaw.buffer/locations --where "_id>N" --sort _id   (read only)
  *   content insert --uri content://io.agents.pokeclaw.buffer/allow --bind pkg:s:com.example
  *   content delete --uri content://io.agents.pokeclaw.buffer/allow --where "pkg='com.example'"
  * Guarded by android.permission.DUMP (manifest): the shell user (Shizuku) holds it, ordinary apps cannot.
  */
 public final class NotificationBufferProvider extends ContentProvider {
     private static final UriMatcher M = new UriMatcher(UriMatcher.NO_MATCH);
-    private static final int NOTIFS = 1, ALLOW = 2;
+    private static final int NOTIFS = 1, ALLOW = 2, LOCS = 3;
     static {
         M.addURI("io.agents.pokeclaw.buffer", "notifications", NOTIFS);
         M.addURI("io.agents.pokeclaw.buffer", "allow", ALLOW);
+        M.addURI("io.agents.pokeclaw.buffer", "locations", LOCS);
     }
 
     @Override public boolean onCreate() { return true; }
@@ -32,6 +34,7 @@ public final class NotificationBufferProvider extends ContentProvider {
         switch (M.match(u)) {
             case NOTIFS: return "notifications";
             case ALLOW: return "allow";
+            case LOCS: return "locations";
             default: throw new IllegalArgumentException("unknown uri " + u);
         }
     }

@@ -30,7 +30,7 @@ public final class NotificationBuffer extends SQLiteOpenHelper {
         return instance;
     }
 
-    private NotificationBuffer(Context c) { super(c, "notification_buffer.db", null, 1); }
+    private NotificationBuffer(Context c) { super(c, "notification_buffer.db", null, 2); }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE notifications (_id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT, pkg TEXT, app TEXT, "
@@ -38,9 +38,38 @@ public final class NotificationBuffer extends SQLiteOpenHelper {
                 + "captured INTEGER, shown INTEGER)");
         db.execSQL("CREATE INDEX notifications_key ON notifications(key)");
         db.execSQL("CREATE TABLE allow (pkg TEXT PRIMARY KEY)");
+        createLocations(db);
     }
 
-    @Override public void onUpgrade(SQLiteDatabase db, int o, int n) { }
+    @Override public void onUpgrade(SQLiteDatabase db, int o, int n) { if (o < 2) createLocations(db); }
+
+    /** Where the phone was (LocationLog), one row per move of 50 m or more; the box pulls it with the notifications. */
+    private static void createLocations(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS locations (_id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER, lat REAL, "
+                + "lon REAL, accuracy REAL, speed REAL, provider TEXT, captured INTEGER)");
+    }
+
+    static final float MOVE_M = 50f;
+
+    /** Store a fix if it is at least 50 m from the last stored one (or as far as their accuracies overlap allows). */
+    public synchronized long addLocation(android.location.Location l) {
+        if (l == null || (l.hasAccuracy() && l.getAccuracy() > 500)) return -1;
+        SQLiteDatabase db = getWritableDatabase();
+        try (Cursor c = db.rawQuery("SELECT time, lat, lon, accuracy FROM locations ORDER BY _id DESC LIMIT 1", null)) {
+            if (c.moveToFirst()) {
+                if (l.getTime() <= c.getLong(0)) return -1;
+                float[] d = new float[1];
+                android.location.Location.distanceBetween(c.getDouble(1), c.getDouble(2), l.getLatitude(), l.getLongitude(), d);
+                if (d[0] < Math.max(MOVE_M, Math.min(c.getFloat(3), l.getAccuracy()))) return -1;
+            }
+        }
+        ContentValues v = new ContentValues();
+        v.put("time", l.getTime()); v.put("lat", l.getLatitude()); v.put("lon", l.getLongitude());
+        v.put("accuracy", l.hasAccuracy() ? l.getAccuracy() : null); v.put("speed", l.hasSpeed() ? l.getSpeed() : null);
+        v.put("provider", l.getProvider()); v.put("captured", System.currentTimeMillis());
+        db.delete("locations", "captured < ?", new String[]{String.valueOf(System.currentTimeMillis() - KEEP_MS)});
+        return db.insert("locations", null, v);
+    }
 
     /** Store one notification unless it repeats the last stored text for the same key (progress updates). */
     public synchronized long add(ContentValues v) {
