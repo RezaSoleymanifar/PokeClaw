@@ -43,25 +43,18 @@ public final class NotificationBuffer extends SQLiteOpenHelper {
 
     @Override public void onUpgrade(SQLiteDatabase db, int o, int n) { if (o < 2) createLocations(db); }
 
-    /** Where the phone was (LocationLog), one row per move of 50 m or more; the box pulls it with the notifications. */
+    /** Where the phone was (LocationLog): every fix, dense (Reza 2026-12-05); the box pulls it with the notifications. */
     private static void createLocations(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS locations (_id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER, lat REAL, "
                 + "lon REAL, accuracy REAL, speed REAL, provider TEXT, captured INTEGER)");
     }
 
-    static final float MOVE_M = 50f;
-
-    /** Store a fix if it is at least 50 m from the last stored one (or as far as their accuracies overlap allows). */
+    /** Store every fix. Only an exact repeat (same time and provider, delivered twice) is skipped. */
     public synchronized long addLocation(android.location.Location l) {
-        if (l == null || (l.hasAccuracy() && l.getAccuracy() > 500)) return -1;
+        if (l == null) return -1;
         SQLiteDatabase db = getWritableDatabase();
-        try (Cursor c = db.rawQuery("SELECT time, lat, lon, accuracy FROM locations ORDER BY _id DESC LIMIT 1", null)) {
-            if (c.moveToFirst()) {
-                if (l.getTime() <= c.getLong(0)) return -1;
-                float[] d = new float[1];
-                android.location.Location.distanceBetween(c.getDouble(1), c.getDouble(2), l.getLatitude(), l.getLongitude(), d);
-                if (d[0] < Math.max(MOVE_M, Math.min(c.getFloat(3), l.getAccuracy()))) return -1;
-            }
+        try (Cursor c = db.rawQuery("SELECT time, provider FROM locations ORDER BY _id DESC LIMIT 1", null)) {
+            if (c.moveToFirst() && l.getTime() == c.getLong(0) && String.valueOf(l.getProvider()).equals(c.getString(1))) return -1;
         }
         ContentValues v = new ContentValues();
         v.put("time", l.getTime()); v.put("lat", l.getLatitude()); v.put("lon", l.getLongitude());

@@ -14,9 +14,9 @@ import android.util.Log;
 /**
  * Where the phone is (Reza 2026-12-05: "every time you read something from my phone, also read the GPS location").
  * Writes each meaningful move into NotificationBuffer's locations table, which the box pulls every minute with the
- * notifications. Two feeds: fused at balanced power (about one fix a minute while moving, 50 m apart) and the
- * passive provider, which costs nothing and catches every fix other apps (Maps navigation) already ask for.
- * The buffer keeps only moves of 50 m or more, so standing still writes nothing.
+ * notifications. Two feeds: fused at balanced power, one fix a minute whether moving or still (Reza 2026-12-05:
+ * collect everything, dense; standing still is data too), and the passive provider, which costs nothing and catches
+ * every fix other apps (Maps navigation) already ask for. Every fix is stored.
  * Runs inside the notification listener's process, which Android keeps alive. Needs fine and background location,
  * granted from the box with pm grant.
  */
@@ -35,9 +35,9 @@ public final class LocationLog implements LocationListener {
             LocationManager lm = c.getSystemService(LocationManager.class);
             LocationLog l = new LocationLog(c.getApplicationContext());
             if (lm.hasProvider(LocationManager.FUSED_PROVIDER))
-                lm.requestLocationUpdates(LocationManager.FUSED_PROVIDER, 60_000L, 50f, l, Looper.getMainLooper());
+                lm.requestLocationUpdates(LocationManager.FUSED_PROVIDER, 60_000L, 0f, l, Looper.getMainLooper());
             else if (lm.hasProvider(LocationManager.NETWORK_PROVIDER))
-                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 60_000L, 50f, l, Looper.getMainLooper());
+                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 60_000L, 0f, l, Looper.getMainLooper());
             lm.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER, 0L, 0f, l, Looper.getMainLooper());
             for (String p : new String[]{LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
                 try { Location last = lm.getLastKnownLocation(p); if (last != null) l.onLocationChanged(last); } catch (Exception ignored) { }
