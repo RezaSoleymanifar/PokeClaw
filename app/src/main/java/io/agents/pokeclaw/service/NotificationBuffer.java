@@ -30,7 +30,9 @@ public final class NotificationBuffer extends SQLiteOpenHelper {
         return instance;
     }
 
-    private NotificationBuffer(Context c) { super(c, "notification_buffer.db", null, 2); }
+    private final Context app;
+
+    private NotificationBuffer(Context c) { super(c, "notification_buffer.db", null, 2); app = c; }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE notifications (_id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT, pkg TEXT, app TEXT, "
@@ -61,7 +63,8 @@ public final class NotificationBuffer extends SQLiteOpenHelper {
         v.put("accuracy", l.hasAccuracy() ? l.getAccuracy() : null); v.put("speed", l.hasSpeed() ? l.getSpeed() : null);
         v.put("provider", l.getProvider()); v.put("captured", System.currentTimeMillis());
         db.delete("locations", "captured < ?", new String[]{String.valueOf(System.currentTimeMillis() - KEEP_MS)});
-        return db.insert("locations", null, v);
+        return db.insert("locations", null, v);   // no ring: fixes arrive up to once a second; the box's poll and
+                                                  // every memory search already read the newest location
     }
 
     /** Store one notification unless it repeats the last stored text for the same key (progress updates). */
@@ -73,7 +76,11 @@ public final class NotificationBuffer extends SQLiteOpenHelper {
                     && eq(c.getString(2), v.getAsString("big_text"))) return -1;
         }
         db.delete("notifications", "captured < ?", new String[]{String.valueOf(System.currentTimeMillis() - KEEP_MS)});
-        return db.insert("notifications", null, v);
+        long id = db.insert("notifications", null, v);
+        if (id > 0) {
+            Doorbell.ring(app);
+        }
+        return id;
     }
 
     public Set<String> allowList() {

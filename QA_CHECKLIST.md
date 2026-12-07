@@ -1236,6 +1236,17 @@ adb shell run-as io.agents.pokeclaw strings /data/data/io.agents.pokeclaw/files/
 
 ---
 
+## Z. Box Doorbell (push signal to Reza's box, 2026-12-06)
+
+Debug builds only (release builds hide XLog.d/i). Setup: `adb shell "run-as io.agents.pokeclaw sh -c 'echo http://box.taila1d186.ts.net:8093/push/phone > files/doorbell_url'"`
+
+- [ ] **Z0. Off by default**: fresh install, no files/doorbell_url → post a notification → logcat shows `doorbell off: no box URL set`, no network request
+- [ ] **Z1. Ring on a new notification**: `adb shell cmd notification post -S bigtext -t Z1 z1 "doorbell test"` → `adb logcat -s Doorbell` shows `rang the box` within 2 s → on the box `journalctl -u doorbell` shows `POST /push/phone 204` and `journalctl -u memsync-push` shows a phone sync
+- [ ] **Z2. Box unreachable**: turn Tailscale off on the phone → post a notification → logcat shows `ring skipped: cannot reach` within 2 s, no crash, the item stays in the buffer → turn Tailscale on → the box's one-minute poll stores it
+- [ ] **Z3. Burst**: post 10 notifications in one second → all 10 are buffered → logcat shows `ring folded` lines and far fewer than 10 `rang the box` → the box stores all 10
+- [ ] **Z4. No ring on location fixes**: drive with navigation on → fixes are stored → logcat shows no ring for them (the box polls locations every minute)
+- [ ] **Z5. URL change takes effect at once**: app running → write a new URL with the setup command → the next notification rings the new URL, no restart
+
 ## QA Debug Changelog
 
 Format: `[date] [status] [test-id] description`

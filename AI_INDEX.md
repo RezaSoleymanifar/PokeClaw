@@ -41,5 +41,6 @@ This is the repo map for coding agents. Keep canonical information in existing f
 - For GPU/local runtime reports, collect logs and keep CPU fallback truthful before changing backend selection.
 
 ## Notification buffer (fork, 2026-12-04)
+- `service/Doorbell.java`: after each buffered notification, POSTs the box URL in files/doorbell_url (off when unset; 2 s host lookup limit) so the box pulls at once.
 - `service/NotificationBuffer.java`: every notification captured into a 30-day phone-side SQLite store; allow list keeps only chosen apps on screen, the rest are cleared after capture.
 - `service/NotificationBufferProvider.java`: `content://io.agents.pokeclaw.buffer/{notifications,allow}`, guarded by `android.permission.DUMP` (shell only); read by the box (memsync source `phone`).
