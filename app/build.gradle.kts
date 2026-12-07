@@ -126,6 +126,10 @@ dependencies {
     implementation(libs.material)
     implementation(libs.constraintlayout)
     implementation(libs.gson)
+    // Shizuku (Reza 2026-12-07): shell rights for NotificationGrant (pm grant POST_NOTIFICATIONS to every app)
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+    implementation("dev.rikka.shizuku:aidl:13.1.5")
 
 
     implementation(libs.oapi.sdk)

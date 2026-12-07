@@ -53,6 +53,7 @@ public class ClawNotificationListener extends NotificationListenerService {
         KVUtils.INSTANCE.noteNotificationListenerConnected();
         XLog.i(TAG, "Notification listener connected");
         LocationLog.start(this);
+        NotificationGrant.start(this);
         ForegroundService.Companion.syncToBackgroundState(this);
         maybeReturnToAppAfterPermissionFlow();
     }

@@ -1236,6 +1236,13 @@ adb shell run-as io.agents.pokeclaw strings /data/data/io.agents.pokeclaw/files/
 
 ---
 
+## Z. Notification permission for every app (Reza 2026-12-07)
+
+- Z1 install: `adb install` any app that requests POST_NOTIFICATIONS; within seconds `dumpsys package <pkg>` shows `POST_NOTIFICATIONS: granted=true`; logcat `NotificationGrant: grant <pkg> rc=0`.
+- Z2 refused: `pm revoke <pkg> android.permission.POST_NOTIFICATIONS`, then restart Shizuku (or reconnect the listener): the sweep grants it again.
+- Z3 Shizuku down: install an app while Shizuku is stopped; nothing crashes; after Shizuku comes up the sweep grants it.
+- Z4 regression: notifications still land in the buffer (content://io.agents.pokeclaw.buffer/notifications) and the allow list still hides non-listed apps.
+
 ## QA Debug Changelog
 
 Format: `[date] [status] [test-id] description`

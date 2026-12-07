@@ -43,3 +43,4 @@ This is the repo map for coding agents. Keep canonical information in existing f
 ## Notification buffer (fork, 2026-12-04)
 - `service/NotificationBuffer.java`: every notification captured into a 30-day phone-side SQLite store; allow list keeps only chosen apps on screen, the rest are cleared after capture.
 - `service/NotificationBufferProvider.java`: `content://io.agents.pokeclaw.buffer/{notifications,allow}`, guarded by `android.permission.DUMP` (shell only); read by the box (memsync source `phone`).
+- `service/NotificationGrant.java`: every app gets notification permission at install (and a sweep when Shizuku comes up), through Shizuku `pm grant`; started by the listener.
