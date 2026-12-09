@@ -82,6 +82,8 @@ public class ClawNotificationListener extends NotificationListenerService {
     /**
      * Capture every notification into NotificationBuffer for the box, then clear it from the screen unless its app
      * is on the allow list (Reza 2026-12-04: no clutter; the box sees everything, the phone shows a chosen few).
+     * An entry is a whole app ("com.venmo") or one of its notification channels ("com.ubercab/trip_take_ride_channels"),
+     * so an app's trip alerts can show while its promotions stay hidden (Reza 2026-12-08).
      * Ongoing ones (music, navigation, uploads) and group summaries are neither stored nor cleared.
      */
     private void capture(StatusBarNotification sbn) {
@@ -97,8 +99,8 @@ public class ClawNotificationListener extends NotificationListenerService {
         String cat = n.category == null ? "" : n.category;
         NotificationBuffer buf = NotificationBuffer.get(this);
         java.util.Set<String> allow = buf.allowList();
-        boolean keep = allow.isEmpty() || allow.contains(pkg) || ALWAYS_SHOWN.contains(pkg)
-                || Notification.CATEGORY_CALL.equals(cat) || Notification.CATEGORY_ALARM.equals(cat);
+        boolean keep = allow.isEmpty() || allow.contains(pkg) || allow.contains(pkg + "/" + n.getChannelId())
+                || ALWAYS_SHOWN.contains(pkg) || Notification.CATEGORY_CALL.equals(cat) || Notification.CATEGORY_ALARM.equals(cat);
         android.content.ContentValues v = new android.content.ContentValues();
         v.put("key", sbn.getKey());
         v.put("pkg", pkg);

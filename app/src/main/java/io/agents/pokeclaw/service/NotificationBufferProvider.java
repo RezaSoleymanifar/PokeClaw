@@ -14,6 +14,7 @@ import android.net.Uri;
  *   content query  --uri content://io.agents.pokeclaw.buffer/allow
  *   content query  --uri content://io.agents.pokeclaw.buffer/locations --where "_id>N" --sort _id   (read only)
  *   content insert --uri content://io.agents.pokeclaw.buffer/allow --bind pkg:s:com.example
+ *   content insert --uri content://io.agents.pokeclaw.buffer/allow --bind pkg:s:com.example/some_channel_id   (one channel only)
  *   content delete --uri content://io.agents.pokeclaw.buffer/allow --where "pkg='com.example'"
  * Guarded by android.permission.DUMP (manifest): the shell user (Shizuku) holds it, ordinary apps cannot.
  */
