@@ -12,7 +12,7 @@ The short version: PokeClaw is a generic Android mobile-agent harness, not a col
 |------|------|----------------|
 | `README.md` | Public product direction, roadmap, changelog | When product direction, roadmap, release notes, or public claims change |
 | `AI_INDEX.md` | Repo map for coding agents | When files or directories move |
-| `CLAUDE.md` | Project rules | When workflow/rules change |
+| `AGENTS.md` | Project rules | When workflow/rules change |
 | `QA_CHECKLIST.md` | E2E test cases + debug changelog | Every code change |
 | `RELEASING.md` | Stable signing and release workflow | When the release process changes |
 | `BACKLOG.md` | Features, bugs, ideas with priority | When new items come in or items get done |

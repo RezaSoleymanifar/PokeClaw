@@ -7,7 +7,7 @@ This is the repo map for coding agents. Keep canonical information in existing f
 | File | Owns |
 |------|------|
 | `README.md` | Public product direction, roadmap, platform constraints, benchmark claims, changelog |
-| `CLAUDE.md` | Agent/project working rules |
+| `AGENTS.md` | Agent/project working rules |
 | `QA_CHECKLIST.md` | QA methodology, release gate, test cases, debug changelog |
 | `RELEASING.md` | Release signing, tag workflow, stable APK publishing |
 | `BACKLOG.md` | Prioritized bugs, features, QA gaps, ideas |

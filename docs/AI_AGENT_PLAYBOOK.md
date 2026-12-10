@@ -65,7 +65,7 @@ if (!isLocalModel || isTaskMode) {
 
 ### 4. Pre-Tag QA is MANDATORY — see `QA_CHECKLIST.md` "Pre-Tag Release Smoke"
 
-The v0.7.0 release went tag-first-QA-second and violated `CLAUDE.md`'s "full QA before any release/version bump" rule. The Release Gate Record for v0.7.0 explicitly notes this PROCESS violation. The `QA_CHECKLIST.md` now has an 8-step Pre-Tag Smoke section that MUST be followed. Do not push a `vX.Y.Z` tag before steps 1-6 pass.
+The v0.7.0 release went tag-first-QA-second and violated `AGENTS.md`'s "full QA before any release/version bump" rule. The Release Gate Record for v0.7.0 explicitly notes this PROCESS violation. The `QA_CHECKLIST.md` now has an 8-step Pre-Tag Smoke section that MUST be followed. Do not push a `vX.Y.Z` tag before steps 1-6 pass.
 
 ### 5. APK upgrade story depends on signing keystore
 

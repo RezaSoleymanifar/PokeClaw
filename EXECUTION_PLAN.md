@@ -39,7 +39,7 @@
 | 3 | **#45 Persistent global prompt** | 3 hr | Pixel — Settings UI + MMKV |
 | 4 | **#36 Custom local model URLs** | 3 hr | Pixel — Settings + download |
 
-### Per-ticket process (QA-first per CLAUDE.md)
+### Per-ticket process (QA-first per AGENTS.md)
 
 1. Add E2E test cases to `QA_CHECKLIST.md` first
 2. Implement

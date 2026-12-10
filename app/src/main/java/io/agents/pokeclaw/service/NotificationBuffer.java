@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * Ephemeral store of every notification the phone shows (Reza 2026-12-04). Android keeps no readable history of
  * notifications, so this is the phone-side store the box polls and pulls, exactly like Android's own texts and
- * call log (push-poll-pull, see ~/box/CLAUDE.md). Rows older than 30 days are deleted; the box keeps the history.
+ * call log (push-poll-pull, see ~/box/AGENTS.md). Rows older than 30 days are deleted; the box keeps the history.
  *
  * Also holds the allow list: only notifications from these apps stay on the phone's screen; every other one is
  * captured here, then cleared from the screen. An empty allow list clears nothing (safe default).

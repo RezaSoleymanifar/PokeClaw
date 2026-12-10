@@ -27,7 +27,7 @@ Tag combinations are allowed — `[RELEASE-OK] [LLM-CLOUD]` means "works on sign
 
 ### Pre-Tag Release Smoke — MANDATORY before pushing any vX.Y.Z tag
 
-CLAUDE.md says: full QA triggers before any release/version bump. v0.7.0 violated this gate (QA was run after tag). To make the gate physically present in this checklist, do the following EVERY release, IN ORDER:
+AGENTS.md says: full QA triggers before any release/version bump. v0.7.0 violated this gate (QA was run after tag). To make the gate physically present in this checklist, do the following EVERY release, IN ORDER:
 
 1. **Local signed APK first.** Run `assembleRelease` locally with the keystore env sourced from `~/.config/pokeclaw/release-signing.env`. The resulting `app/build/outputs/apk/release/PokeClaw_vX.Y.Z_*.apk` is the artifact under test. Do NOT use the debug APK for release-gate QA.
 2. **Install over the previous signed public APK** to verify in-place upgrade. If the upgrade fails (e.g., signing key changed), STOP — fix the upgrade story before tagging.
@@ -526,7 +526,7 @@ Copy this block into the current coverage snapshot or QA debug changelog for eve
 - [x] Distribution gate: GitHub release `v0.7.0` published with signed APK + `SHA256SUMS.txt`; in-place upgrade from v0.6.12 verified.
 - [x] User-followup gate: 7 GitHub issue replies posted (#42, #48, #23, #17, #16, #29, #2) pointing reporters to v0.7.0 and asking for a fresh debug-report.zip with the new OpenCL / RAM / ABI fields.
 - Known misses / process violations:
-  - `PROCESS`: Full E2E QA was run AFTER tag-push instead of BEFORE. CLAUDE.md mandates full QA before release; this gate was failed. Recorded as a new P0 BACKLOG item ("PROCESS GATE — full QA on signed-release APK BEFORE pushing the version tag"). Next release MUST invert the order.
+  - `PROCESS`: Full E2E QA was run AFTER tag-push instead of BEFORE. AGENTS.md mandates full QA before release; this gate was failed. Recorded as a new P0 BACKLOG item ("PROCESS GATE — full QA on signed-release APK BEFORE pushing the version tag"). Next release MUST invert the order.
   - `GAP`: W7/W8 PromptUtils injection logcat trace not directly verified — requires a configured cloud LLM run + AppLogStore inspection. Code path structurally verified.
   - `GAP`: V3/V4/V7-V9 voice transcript not verified — requires real human voice trial. Code path structurally verified.
   - `GAP`: Y debug-report zip cannot be pulled on signed release because `run-as` is blocked (package not debuggable). Y1-Y4 pass via code-parity with the debug build, not direct release inspection.
